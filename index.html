@@ -3,18 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="config.js"></script>
-  <script>
-    (function () {
-      var cfg = window.CONFIG || {};
-      var target = typeof cfg.mobileRedirectUrl === "string" ? cfg.mobileRedirectUrl.trim() : "";
-      if (!target) return;
-      var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
-      if (isMobileUA || window.innerWidth < 768) {
-        window.location.replace(target);
-      }
-    })();
-  </script>
   <title>intally — Ivan Dolinskiy</title>
   <meta name="description" content="intally — Ivan Dolinskiy | dev · sound · gaming">
   <meta name="theme-color" content="#050508">
@@ -22,13 +10,14 @@
 
   <!-- OpenGraph / превью для Telegram и Discord -->
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://intallity.github.io/">
   <meta property="og:title" content="intally — Ivan Dolinskiy">
   <meta property="og:description" content="dev · sound · gaming — личный хаб и ссылки">
-  <meta property="og:image" content="./avatar.png">
+  <meta property="og:image" content="https://intallity.github.io/avatar.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="intally — Ivan Dolinskiy">
   <meta name="twitter:description" content="dev · sound · gaming — личный хаб и ссылки">
-  <meta name="twitter:image" content="./avatar.png">
+  <meta name="twitter:image" content="https://intallity.github.io/avatar.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,17 +36,17 @@
   </div>
 
   <!-- Минималистичный HUD -->
-  <header class="hud-bar" aria-label="Системная панель">
-    <div class="hud-pill hud-status">
-      <span class="hud-dot" aria-hidden="true"></span>
-      <span id="hud-clock" class="hud-clock">00:00</span>
-    </div>
-    <div class="hud-actions">
-      <button type="button" id="hud-share-btn" class="hud-pill hud-btn" title="Скопировать ссылку на визитку">
-        <span aria-hidden="true">↗</span>
-        <span>Share</span>
-      </button>
-    </div>
+  <header class="hud-bar" aria-label="Панель действий">
+    <button
+      type="button"
+      id="hud-share-btn"
+      class="hud-pill hud-btn"
+      title="Поделиться ссылкой на визитку"
+      aria-label="Поделиться ссылкой на визитку"
+    >
+      <span aria-hidden="true">↗</span>
+      <span>Share</span>
+    </button>
   </header>
 
   <!-- Центральная карточка профиля -->
@@ -68,7 +57,13 @@
         <div id="card-glare" class="card-glare"></div>
       </div>
 
-      <button type="button" id="avatar-wrap" class="avatar-wrap" title="Клик — сменить неоновую тему">
+      <button
+        type="button"
+        id="avatar-wrap"
+        class="avatar-wrap"
+        title="Клик — сменить неоновую тему"
+        aria-label="Сменить цветовую тему"
+      >
         <img id="profile-avatar" class="avatar-img" src="./avatar.png" alt="intally" draggable="false">
       </button>
 
@@ -91,6 +86,7 @@
     <span id="toast-text">Ник intally скопирован</span>
   </div>
 
-  <script src="app.js"></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
