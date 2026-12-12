@@ -1,0 +1,576 @@
+:root {
+  --bg-base: #050508;
+  --card-bg: rgba(15, 16, 24, 0.72);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --text-primary: #FFFFFF;
+  --text-muted: rgba(255, 255, 255, 0.55);
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mx: 50%;
+  --my: 50%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* =========================================================
+   Фоновая сцена, сферы, сетка, шум и свет за курсором
+   ========================================================= */
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--bg-base);
+}
+
+.neon-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.24;
+  will-change: transform;
+}
+
+.orb-blue {
+  width: 480px;
+  height: 480px;
+  top: -12%;
+  left: -8%;
+  background: radial-gradient(circle, #2563EB 0%, transparent 70%);
+  animation: orbDriftA 18s ease-in-out infinite alternate;
+}
+
+.orb-violet {
+  width: 520px;
+  height: 520px;
+  bottom: -16%;
+  right: -10%;
+  background: radial-gradient(circle, #7C3AED 0%, transparent 70%);
+  animation: orbDriftB 22s ease-in-out infinite alternate;
+}
+
+.orb-cyan {
+  width: 380px;
+  height: 380px;
+  top: 42%;
+  left: 52%;
+  opacity: 0.16;
+  background: radial-gradient(circle, #06B6D4 0%, transparent 70%);
+  animation: orbDriftC 20s ease-in-out infinite alternate;
+}
+
+@keyframes orbDriftA {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(60px, 45px) scale(1.08); }
+}
+
+@keyframes orbDriftB {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-55px, -40px) scale(1.06); }
+}
+
+@keyframes orbDriftC {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  100% { transform: translate(-42%, -58%) scale(1.1); }
+}
+
+.bg-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bg-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.cursor-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    560px circle at var(--mx) var(--my),
+    rgba(99, 102, 241, 0.14),
+    rgba(6, 182, 212, 0.06) 35%,
+    transparent 70%
+  );
+}
+
+.cursor-glow.active {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-glow {
+    display: none;
+  }
+}
+
+/* =========================================================
+   Сцена и центральная карточка (Dark Glassmorphism)
+   ========================================================= */
+.stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0;
+}
+
+.profile-card {
+  position: relative;
+  overflow: hidden;
+  width: 92%;
+  max-width: 460px;
+  padding: 36px 30px 32px;
+  border-radius: 24px;
+  background: var(--card-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--card-border);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.68),
+    0 0 42px rgba(99, 102, 241, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.profile-card > *:not(.card-border-glow):not(.card-glare) {
+  position: relative;
+  z-index: 2;
+}
+
+.card-border-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--border-angle, 0deg),
+    rgba(42, 171, 238, 0.55),
+    rgba(139, 92, 246, 0.7),
+    rgba(6, 182, 212, 0.45),
+    rgba(255, 255, 255, 0.08),
+    rgba(42, 171, 238, 0.55)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.42;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.profile-card:hover .card-border-glow {
+  opacity: 0.9;
+}
+
+.card-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--gx, 50%) var(--gy, 30%),
+    rgba(255, 255, 255, 0.12),
+    rgba(139, 92, 246, 0.05) 40%,
+    transparent 72%
+  );
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.profile-card:hover .card-glare {
+  opacity: 1;
+}
+
+/* Аватарка */
+.avatar-wrap {
+  width: 110px;
+  height: 110px;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(42, 171, 238, 0.75), rgba(139, 92, 246, 0.85));
+  box-shadow:
+    0 0 28px rgba(88, 101, 242, 0.32),
+    0 0 58px rgba(42, 171, 238, 0.18);
+  margin-bottom: 18px;
+  animation: avatarGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes avatarGlow {
+  0% {
+    box-shadow: 0 0 24px rgba(88, 101, 242, 0.28), 0 0 52px rgba(42, 171, 238, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 34px rgba(139, 92, 246, 0.48), 0 0 68px rgba(6, 182, 212, 0.26);
+  }
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  object-fit: cover;
+  display: block;
+  background: #0d0e15;
+}
+
+/* Никнейм + анимированный статус */
+.identity-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 26px;
+}
+
+.name-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nickname {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+  text-shadow:
+    0 0 16px rgba(255, 255, 255, 0.28),
+    0 0 34px rgba(124, 58, 237, 0.26);
+}
+
+.status-gif {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   Сетка неоновых кнопок (2 колонки × 3 ряда)
+   ========================================================= */
+.links-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.neon-btn {
+  --neon: #FFFFFF;
+  --neon-rgb: 255, 255, 255;
+
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.neon-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    140% 140% at 15% 50%,
+    rgba(var(--neon-rgb), 0.22) 0%,
+    rgba(var(--neon-rgb), 0.06) 55%,
+    transparent 100%
+  );
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.neon-btn[data-platform="telegram"] {
+  --neon: #2AABEE;
+  --neon-rgb: 42, 171, 238;
+}
+
+.neon-btn[data-platform="youtube"] {
+  --neon: #FF0033;
+  --neon-rgb: 255, 0, 51;
+}
+
+.neon-btn[data-platform="discord"] {
+  --neon: #5865F2;
+  --neon-rgb: 88, 101, 242;
+}
+
+.neon-btn[data-platform="soundcloud"] {
+  --neon: #FF5500;
+  --neon-rgb: 255, 85, 0;
+}
+
+.neon-btn[data-platform="steam"] {
+  --neon: #66C0F4;
+  --neon-rgb: 102, 192, 244;
+}
+
+.neon-btn[data-platform="github"] {
+  --neon: #A371F7;
+  --neon-rgb: 163, 113, 247;
+}
+
+.neon-btn-icon {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.22s ease, filter 0.22s ease;
+}
+
+.neon-btn-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.neon-btn-label {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.neon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--neon);
+  background: rgba(var(--neon-rgb), 0.08);
+  color: #FFFFFF;
+  box-shadow:
+    0 0 22px rgba(var(--neon-rgb), 0.42),
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.neon-btn:hover::before {
+  opacity: 1;
+}
+
+.neon-btn:hover .neon-btn-icon {
+  color: var(--neon);
+  filter: drop-shadow(0 0 8px rgba(var(--neon-rgb), 0.8));
+}
+
+.neon-btn[data-platform="github"]:hover {
+  border-color: #C49BFF;
+  box-shadow:
+    0 0 22px rgba(163, 113, 247, 0.48),
+    0 0 8px rgba(255, 255, 255, 0.3),
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.neon-btn[data-platform="github"]:hover .neon-btn-icon {
+  color: #FFFFFF;
+  filter: drop-shadow(0 0 9px rgba(163, 113, 247, 0.95));
+}
+
+.neon-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.neon-btn:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+/* Эффект волны и искр при клике */
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--neon-rgb), 0.55) 0%, transparent 70%);
+  transform: scale(0);
+  animation: btnRippleAnim 0.55s ease-out forwards;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes btnRippleAnim {
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.click-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 30;
+  will-change: transform, opacity;
+}
+
+/* =========================================================
+   Неоновое уведомление снизу (Discord Toast)
+   ========================================================= */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(15, 16, 24, 0.9);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(139, 92, 246, 0.65);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    0 0 26px rgba(88, 101, 242, 0.48),
+    0 14px 32px rgba(0, 0, 0, 0.65);
+  transition:
+    opacity 0.26s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast-check {
+  color: #A78BFA;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(139, 92, 246, 0.9);
+}
+
+/* =========================================================
+   Адаптивность под мобильные устройства
+   ========================================================= */
+@media (max-width: 480px) {
+  .profile-card {
+    padding: 28px 20px 24px;
+    border-radius: 22px;
+  }
+
+  .avatar-wrap {
+    width: 96px;
+    height: 96px;
+    border-radius: 18px;
+  }
+
+  .avatar-img {
+    border-radius: 16px;
+  }
+
+  .nickname {
+    font-size: 26px;
+  }
+
+  .links-grid {
+    gap: 12px;
+  }
+
+  .neon-btn {
+    height: 46px;
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .links-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-orb {
+    animation: none;
+  }
+
+  .profile-card,
+  .neon-btn,
+  .toast {
+    transition: none;
+  }
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var cfg = window.CONFIG || {};
+      var target = typeof cfg.mobileRedirectUrl === "string" ? cfg.mobileRedirectUrl.trim() : "";
+      if (!target) return;
+      var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
+      if (isMobileUA || window.innerWidth < 768) {
+        window.location.replace(target);
+      }
+    })();
+  </script>
+  <title>intally — Ivan Dolinskiy</title>
+  <meta name="theme-color" content="#050508">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Атмосферный фон -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="neon-orb orb-blue"></div>
+    <div class="neon-orb orb-violet"></div>
+    <div class="neon-orb orb-cyan"></div>
+    <canvas id="bg-particles" class="bg-particles"></canvas>
+    <div class="bg-noise"></div>
+    <div id="cursor-glow" class="cursor-glow"></div>
+  </div>
+
+  <!-- Центральная карточка профиля -->
+  <main class="stage">
+    <section id="profile-card" class="profile-card" aria-label="Профиль intally">
+      <div class="card-border-glow" aria-hidden="true"></div>
+      <div id="card-glare" class="card-glare" aria-hidden="true"></div>
+      <div class="avatar-wrap">
+        <img id="profile-avatar" class="avatar-img" src="./avatar.png" alt="intally" draggable="false">
+      </div>
+
+      <div class="identity-block">
+        <div class="name-row">
+          <h1 id="profile-nickname" class="nickname">intally</h1>
+          <img id="profile-status" class="status-gif" src="./status.gif" alt="status" draggable="false">
+        </div>
+        <p id="profile-subtitle" class="subtitle">Ivan Dolinskiy</p>
+      </div>
+
+      <div id="links-grid" class="links-grid" aria-label="Ссылки и соцсети"></div>
+    </section>
+  </main>
+
+  <!-- Нижнее неоновое уведомление -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true">
+    <span class="toast-check" aria-hidden="true">✓</span>
+    <span id="toast-text">Ник intally скопирован</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
