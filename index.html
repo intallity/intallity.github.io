@@ -16,7 +16,20 @@
     })();
   </script>
   <title>intally — Ivan Dolinskiy</title>
+  <meta name="description" content="intally — Ivan Dolinskiy | dev · sound · gaming">
   <meta name="theme-color" content="#050508">
+  <link rel="icon" type="image/png" href="./avatar.png">
+
+  <!-- OpenGraph / превью для Telegram и Discord -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="intally — Ivan Dolinskiy">
+  <meta property="og:description" content="dev · sound · gaming — личный хаб и ссылки">
+  <meta property="og:image" content="./avatar.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="intally — Ivan Dolinskiy">
+  <meta name="twitter:description" content="dev · sound · gaming — личный хаб и ссылки">
+  <meta name="twitter:image" content="./avatar.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -33,14 +46,31 @@
     <div id="cursor-glow" class="cursor-glow"></div>
   </div>
 
+  <!-- Минималистичный HUD -->
+  <header class="hud-bar" aria-label="Системная панель">
+    <div class="hud-pill hud-status">
+      <span class="hud-dot" aria-hidden="true"></span>
+      <span id="hud-clock" class="hud-clock">00:00</span>
+    </div>
+    <div class="hud-actions">
+      <button type="button" id="hud-share-btn" class="hud-pill hud-btn" title="Скопировать ссылку на визитку">
+        <span aria-hidden="true">↗</span>
+        <span>Share</span>
+      </button>
+    </div>
+  </header>
+
   <!-- Центральная карточка профиля -->
   <main class="stage">
     <section id="profile-card" class="profile-card" aria-label="Профиль intally">
       <div class="card-border-glow" aria-hidden="true"></div>
-      <div id="card-glare" class="card-glare" aria-hidden="true"></div>
-      <div class="avatar-wrap">
-        <img id="profile-avatar" class="avatar-img" src="./avatar.png" alt="intally" draggable="false">
+      <div class="card-effects-clip" aria-hidden="true">
+        <div id="card-glare" class="card-glare"></div>
       </div>
+
+      <button type="button" id="avatar-wrap" class="avatar-wrap" title="Клик — сменить неоновую тему">
+        <img id="profile-avatar" class="avatar-img" src="./avatar.png" alt="intally" draggable="false">
+      </button>
 
       <div class="identity-block">
         <div class="name-row">
@@ -48,6 +78,7 @@
           <img id="profile-status" class="status-gif" src="./status.gif" alt="status" draggable="false">
         </div>
         <p id="profile-subtitle" class="subtitle">Ivan Dolinskiy</p>
+        <p id="profile-tagline" class="tagline">dev · sound · gaming</p>
       </div>
 
       <div id="links-grid" class="links-grid" aria-label="Ссылки и соцсети"></div>

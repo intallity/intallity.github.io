@@ -35,14 +35,29 @@
       "</svg>"
   };
 
+  var COPY_BADGE_SVG =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>' +
+    '<path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/>' +
+    "</svg>";
+
+  var PLATFORM_COLORS = {
+    telegram: "#2AABEE",
+    youtube: "#FF0033",
+    discord: "#5865F2",
+    soundcloud: "#FF5500",
+    steam: "#66C0F4",
+    github: "#A371F7"
+  };
+
   var DEFAULT_AVATAR_SVG =
     "data:image/svg+xml;utf8," +
     encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110">' +
         '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs>' +
         '<rect width="110" height="110" fill="url(#g)"/>' +
-        '<circle cx="55" cy="42" r="18" fill="#8B5CF6" opacity="0.85"/>' +
-        '<path d="M22 96c0-18 14.8-30 33-30s33 12 33 30" fill="#38BDF8" opacity="0.8"/>' +
+        '<circle cx="55" cy="42" r="18" fill="#EF4444" opacity="0.85"/>' +
+        '<path d="M22 96c0-18 14.8-30 33-30s33 12 33 30" fill="#F59E0B" opacity="0.8"/>' +
         "</svg>"
     );
 
@@ -58,6 +73,10 @@
     );
 
   var toastTimer = null;
+  var ambilightColors = {
+    a: [239, 68, 68],
+    b: [245, 158, 11]
+  };
 
   function showToast(text) {
     var toastEl = document.getElementById("toast");
@@ -101,6 +120,61 @@
     document.body.removeChild(textarea);
   }
 
+  function applyAmbilightVars(rgbA, rgbB) {
+    var root = document.documentElement.style;
+    root.setProperty("--ambilight-a", "rgb(" + rgbA.join(",") + ")");
+    root.setProperty("--ambilight-a-rgb", rgbA.join(", "));
+    root.setProperty("--ambilight-b", "rgb(" + rgbB.join(",") + ")");
+    root.setProperty("--ambilight-b-rgb", rgbB.join(", "));
+  }
+
+  function extractAmbilight(img) {
+    try {
+      var c = document.createElement("canvas");
+      c.width = 16;
+      c.height = 16;
+      var ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, 16, 16);
+      var data = ctx.getImageData(0, 0, 16, 16).data;
+
+      var bestScore = -1;
+      var best = [239, 68, 68];
+      var secondScore = -1;
+      var second = [245, 158, 11];
+
+      for (var i = 0; i < data.length; i += 4) {
+        var r = data[i];
+        var g = data[i + 1];
+        var b = data[i + 2];
+        var max = Math.max(r, g, b);
+        var min = Math.min(r, g, b);
+        var sat = max - min;
+        var lum = (r + g + b) / 3;
+        if (lum < 35 || lum > 235 || sat < 35) continue;
+
+        var score = sat * (1 - Math.abs(lum - 135) / 140);
+        if (score > bestScore) {
+          secondScore = bestScore;
+          second = best;
+          bestScore = score;
+          best = [r, g, b];
+        } else if (score > secondScore && Math.abs(r - best[0]) + Math.abs(g - best[1]) + Math.abs(b - best[2]) > 75) {
+          secondScore = score;
+          second = [r, g, b];
+        }
+      }
+
+      if (bestScore > 0) {
+        ambilightColors = { a: best, b: second };
+        if (!document.body.dataset.theme) {
+          applyAmbilightVars(best, second);
+        }
+      }
+    } catch (e) {
+      // Если canvas защищён CORS, оставляем дефолтную тёплую палитру
+    }
+  }
+
   function initProfile() {
     if (cfg.pageTitle) {
       document.title = cfg.pageTitle;
@@ -108,18 +182,66 @@
 
     var nickEl = document.getElementById("profile-nickname");
     var subEl = document.getElementById("profile-subtitle");
+    var tagEl = document.getElementById("profile-tagline");
     var avatarEl = document.getElementById("profile-avatar");
+    var avatarWrapEl = document.getElementById("avatar-wrap");
     var statusEl = document.getElementById("profile-status");
 
     if (nickEl) nickEl.textContent = cfg.nickname || "intally";
     if (subEl) subEl.textContent = cfg.subtitle || "Ivan Dolinskiy";
+    if (tagEl) {
+      if (cfg.tagline) {
+        tagEl.textContent = cfg.tagline;
+      } else {
+        tagEl.style.display = "none";
+      }
+    }
 
     if (avatarEl) {
       avatarEl.src = cfg.avatar || "./avatar.png";
       avatarEl.alt = cfg.nickname || "intally";
+      avatarEl.addEventListener("load", function () {
+        extractAmbilight(avatarEl);
+      });
+      if (avatarEl.complete && avatarEl.naturalWidth > 0) {
+        extractAmbilight(avatarEl);
+      }
       avatarEl.addEventListener("error", function onAvatarErr() {
         avatarEl.removeEventListener("error", onAvatarErr);
         avatarEl.src = DEFAULT_AVATAR_SVG;
+      });
+    }
+
+    // Пасхалка: переключение неоновой темы по клику на аватарку
+    if (avatarWrapEl) {
+      var themes = [
+        { key: "", label: "Ambilight" },
+        { key: "nebula", label: "Nebula" },
+        { key: "cyber", label: "Cyber" }
+      ];
+      var themeIdx = 0;
+
+      avatarWrapEl.addEventListener("click", function (e) {
+        themeIdx = (themeIdx + 1) % themes.length;
+        var next = themes[themeIdx];
+        if (next.key) {
+          document.body.dataset.theme = next.key;
+          document.documentElement.style.removeProperty("--ambilight-a");
+          document.documentElement.style.removeProperty("--ambilight-a-rgb");
+          document.documentElement.style.removeProperty("--ambilight-b");
+          document.documentElement.style.removeProperty("--ambilight-b-rgb");
+        } else {
+          delete document.body.dataset.theme;
+          applyAmbilightVars(ambilightColors.a, ambilightColors.b);
+        }
+
+        var rect = avatarWrapEl.getBoundingClientRect();
+        spawnSparks(
+          e.clientX || rect.left + rect.width / 2,
+          e.clientY || rect.top + rect.height / 2,
+          getComputedStyle(document.documentElement).getPropertyValue("--ambilight-a").trim()
+        );
+        showToast("Тема: " + next.label);
       });
     }
 
@@ -144,15 +266,6 @@
       }
     }
   }
-
-  var PLATFORM_COLORS = {
-    telegram: "#2AABEE",
-    youtube: "#FF0033",
-    discord: "#5865F2",
-    soundcloud: "#FF5500",
-    steam: "#66C0F4",
-    github: "#A371F7"
-  };
 
   function spawnRipple(btn, clientX, clientY) {
     var rect = btn.getBoundingClientRect();
@@ -210,15 +323,36 @@
     grid.innerHTML = "";
     (cfg.links || []).forEach(function (link) {
       var el;
+      var badgeResetTimer = null;
+
       if (link.type === "copy") {
         el = document.createElement("button");
         el.type = "button";
+        el.innerHTML =
+          '<span class="neon-btn-icon">' + (SVG_ICONS[link.id] || "") + "</span>" +
+          '<span class="neon-btn-label"></span>' +
+          '<span class="neon-btn-copy-badge" aria-hidden="true">' + COPY_BADGE_SVG + "</span>";
+        el.querySelector(".neon-btn-label").textContent = link.name;
+
         el.addEventListener("click", function (e) {
           spawnRipple(el, e.clientX, e.clientY);
           var rect = el.getBoundingClientRect();
-          var sx = e.clientX || rect.left + rect.width / 2;
-          var sy = e.clientY || rect.top + rect.height / 2;
-          spawnSparks(sx, sy, PLATFORM_COLORS[link.id]);
+          spawnSparks(
+            e.clientX || rect.left + rect.width / 2,
+            e.clientY || rect.top + rect.height / 2,
+            PLATFORM_COLORS[link.id]
+          );
+
+          var badge = el.querySelector(".neon-btn-copy-badge");
+          if (badge) {
+            badge.textContent = "✓";
+            badge.style.color = "#A78BFA";
+            clearTimeout(badgeResetTimer);
+            badgeResetTimer = setTimeout(function () {
+              badge.innerHTML = COPY_BADGE_SVG;
+              badge.style.color = "";
+            }, 2000);
+          }
 
           var value = link.copyValue || cfg.nickname || "intally";
           copyToClipboard(value).then(function () {
@@ -230,6 +364,11 @@
         el.href = link.url;
         el.target = "_blank";
         el.rel = "noopener noreferrer";
+        el.innerHTML =
+          '<span class="neon-btn-icon">' + (SVG_ICONS[link.id] || "") + "</span>" +
+          '<span class="neon-btn-label"></span>';
+        el.querySelector(".neon-btn-label").textContent = link.name;
+
         el.addEventListener("click", function (e) {
           spawnRipple(el, e.clientX, e.clientY);
         });
@@ -237,13 +376,32 @@
 
       el.className = "neon-btn";
       el.dataset.platform = link.id;
-      el.innerHTML =
-        '<span class="neon-btn-icon">' + (SVG_ICONS[link.id] || "") + "</span>" +
-        '<span class="neon-btn-label"></span>';
-      el.querySelector(".neon-btn-label").textContent = link.name;
-
       grid.appendChild(el);
     });
+  }
+
+  function initHud() {
+    var clockEl = document.getElementById("hud-clock");
+    var shareBtn = document.getElementById("hud-share-btn");
+
+    function updateClock() {
+      if (!clockEl) return;
+      var now = new Date();
+      clockEl.textContent =
+        String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function (e) {
+        var url = window.location.href;
+        copyToClipboard(url).then(function () {
+          spawnSparks(e.clientX, e.clientY, "#2AABEE");
+          showToast("Ссылка на визитку скопирована");
+        });
+      });
+    }
   }
 
   function initParticles() {
@@ -256,7 +414,7 @@
     var h = 0;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var mouse = { x: -9999, y: -9999 };
-    var COLORS = ["rgba(42,171,238,", "rgba(124,58,237,", "rgba(6,182,212,", "rgba(255,255,255,"];
+    var COLORS = ["rgba(42,171,238,", "rgba(124,58,237,", "rgba(239,68,68,", "rgba(255,255,255,"];
 
     function resize() {
       w = window.innerWidth;
@@ -339,8 +497,20 @@
     var targetRy = 0;
     var curRx = 0;
     var curRy = 0;
+    var curFloat = 0;
+    var idleFactor = 1;
+    var isHoveringCard = false;
     var isPointerInside = false;
     var t0 = performance.now();
+
+    if (cardEl) {
+      cardEl.addEventListener("mouseenter", function () {
+        isHoveringCard = true;
+      });
+      cardEl.addEventListener("mouseleave", function () {
+        isHoveringCard = false;
+      });
+    }
 
     window.addEventListener("pointermove", function (e) {
       if (e.pointerType && e.pointerType !== "mouse") return;
@@ -355,7 +525,7 @@
         var centerY = rect.top + rect.height / 2;
         var normX = Math.max(-1, Math.min(1, (e.clientX - centerX) / (window.innerWidth * 0.42)));
         var normY = Math.max(-1, Math.min(1, (e.clientY - centerY) / (window.innerHeight * 0.42)));
-        var maxDeg = 10;
+        var maxDeg = 9;
         targetRy = normX * maxDeg;
         targetRx = -normY * maxDeg;
 
@@ -366,6 +536,7 @@
 
     document.addEventListener("mouseleave", function () {
       isPointerInside = false;
+      isHoveringCard = false;
       if (glowEl) glowEl.classList.remove("active");
       targetRx = 0;
       targetRy = 0;
@@ -373,19 +544,23 @@
 
     function animateCard(now) {
       var elapsed = (now - t0) / 1000;
-      var idleRx = Math.sin(elapsed * 1.15) * 2.2;
-      var idleRy = Math.cos(elapsed * 0.9) * 2.8;
-      var floatY = Math.sin(elapsed * 1.4) * 5;
+      // При наведении на карточку гасим случайное покачивание, чтобы не мешать кликам по кнопкам
+      idleFactor += ((isHoveringCard ? 0 : 1) - idleFactor) * 0.08;
+
+      var idleRx = Math.sin(elapsed * 1.15) * 2.2 * idleFactor;
+      var idleRy = Math.cos(elapsed * 0.9) * 2.8 * idleFactor;
+      var targetFloat = Math.sin(elapsed * 1.4) * 5 * idleFactor;
 
       curRx += (targetRx + idleRx - curRx) * 0.1;
       curRy += (targetRy + idleRy - curRy) * 0.1;
+      curFloat += (targetFloat - curFloat) * 0.1;
 
       if (cardEl) {
         var scale = isPointerInside ? 1.015 : 1;
         cardEl.style.setProperty("--border-angle", ((elapsed * 32) % 360).toFixed(1) + "deg");
         cardEl.style.transform =
           "perspective(900px) translate3d(0, " +
-          floatY.toFixed(2) +
+          curFloat.toFixed(2) +
           "px, 0) rotateX(" +
           curRx.toFixed(2) +
           "deg) rotateY(" +
@@ -406,6 +581,7 @@
   function boot() {
     initProfile();
     initLinks();
+    initHud();
     initParticles();
     initInteractiveEffects();
   }

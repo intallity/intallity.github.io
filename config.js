@@ -5,6 +5,7 @@ window.CONFIG = {
   pageTitle: "intally — Ivan Dolinskiy",
   nickname: "intally",
   subtitle: "Ivan Dolinskiy",
+  tagline: "dev · sound · gaming",
   avatar: "./avatar.png",
   statusGif: "./status.gif",
 

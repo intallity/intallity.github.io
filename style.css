@@ -3,11 +3,29 @@
   --card-bg: rgba(15, 16, 24, 0.72);
   --card-border: rgba(255, 255, 255, 0.08);
   --text-primary: #FFFFFF;
-  --text-muted: rgba(255, 255, 255, 0.55);
+  --text-muted: rgba(255, 255, 255, 0.58);
   --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --mx: 50%;
   --my: 50%;
+  --ambilight-a: #EF4444;
+  --ambilight-a-rgb: 239, 68, 68;
+  --ambilight-b: #F59E0B;
+  --ambilight-b-rgb: 245, 158, 11;
+}
+
+body[data-theme="nebula"] {
+  --ambilight-a: #2AABEE;
+  --ambilight-a-rgb: 42, 171, 238;
+  --ambilight-b: #8B5CF6;
+  --ambilight-b-rgb: 139, 92, 246;
+}
+
+body[data-theme="cyber"] {
+  --ambilight-a: #06B6D4;
+  --ambilight-a-rgb: 6, 182, 212;
+  --ambilight-b: #EC4899;
+  --ambilight-b-rgb: 236, 72, 153;
 }
 
 *,
@@ -33,7 +51,7 @@ body {
 }
 
 /* =========================================================
-   Фоновая сцена, сферы, сетка, шум и свет за курсором
+   Фоновая сцена, сферы, частицы, шум и свет за курсором
    ========================================================= */
 .bg-scene {
   position: fixed;
@@ -50,6 +68,7 @@ body {
   filter: blur(120px);
   opacity: 0.24;
   will-change: transform;
+  transition: background 0.8s ease;
 }
 
 .orb-blue {
@@ -57,7 +76,7 @@ body {
   height: 480px;
   top: -12%;
   left: -8%;
-  background: radial-gradient(circle, #2563EB 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--ambilight-a-rgb), 0.95) 0%, transparent 70%);
   animation: orbDriftA 18s ease-in-out infinite alternate;
 }
 
@@ -66,7 +85,7 @@ body {
   height: 520px;
   bottom: -16%;
   right: -10%;
-  background: radial-gradient(circle, #7C3AED 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--ambilight-b-rgb), 0.95) 0%, transparent 70%);
   animation: orbDriftB 22s ease-in-out infinite alternate;
 }
 
@@ -117,8 +136,8 @@ body {
   transition: opacity 0.4s ease;
   background: radial-gradient(
     560px circle at var(--mx) var(--my),
-    rgba(99, 102, 241, 0.14),
-    rgba(6, 182, 212, 0.06) 35%,
+    rgba(var(--ambilight-a-rgb), 0.15),
+    rgba(var(--ambilight-b-rgb), 0.07) 35%,
     transparent 70%
   );
 }
@@ -134,7 +153,76 @@ body {
 }
 
 /* =========================================================
-   Сцена и центральная карточка (Dark Glassmorphism)
+   Минималистичный HUD сверху
+   ========================================================= */
+.hud-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(15, 16, 24, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 10px #10B981;
+  animation: dotPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.85); }
+}
+
+.hud-btn {
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.hud-btn:hover {
+  color: #FFFFFF;
+  border-color: rgba(var(--ambilight-a-rgb), 0.65);
+  box-shadow: 0 0 16px rgba(var(--ambilight-a-rgb), 0.28);
+}
+
+.hud-btn:active {
+  transform: scale(0.96);
+}
+
+/* =========================================================
+   Сцена и центральная 3D-карточка (Dark Glassmorphism)
    ========================================================= */
 .stage {
   position: relative;
@@ -144,12 +232,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 0;
+  padding: 64px 0 36px;
 }
 
 .profile-card {
   position: relative;
-  overflow: hidden;
   width: 92%;
   max-width: 460px;
   padding: 36px 30px 32px;
@@ -160,7 +247,7 @@ body {
   border: 1px solid var(--card-border);
   box-shadow:
     0 28px 72px rgba(0, 0, 0, 0.68),
-    0 0 42px rgba(99, 102, 241, 0.12),
+    0 0 46px rgba(var(--ambilight-a-rgb), 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
@@ -170,9 +257,13 @@ body {
   will-change: transform;
 }
 
-.profile-card > *:not(.card-border-glow):not(.card-glare) {
-  position: relative;
-  z-index: 2;
+.card-effects-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .card-border-glow {
@@ -182,66 +273,77 @@ body {
   padding: 1px;
   background: conic-gradient(
     from var(--border-angle, 0deg),
-    rgba(42, 171, 238, 0.55),
-    rgba(139, 92, 246, 0.7),
-    rgba(6, 182, 212, 0.45),
+    rgba(var(--ambilight-a-rgb), 0.68),
+    rgba(var(--ambilight-b-rgb), 0.72),
+    rgba(42, 171, 238, 0.45),
     rgba(255, 255, 255, 0.08),
-    rgba(42, 171, 238, 0.55)
+    rgba(var(--ambilight-a-rgb), 0.68)
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  opacity: 0.42;
+  opacity: 0.48;
   transition: opacity 0.35s ease;
   pointer-events: none;
   z-index: 3;
 }
 
 .profile-card:hover .card-border-glow {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .card-glare {
   position: absolute;
   inset: 0;
-  border-radius: 24px;
   opacity: 0;
   background: radial-gradient(
     360px circle at var(--gx, 50%) var(--gy, 30%),
-    rgba(255, 255, 255, 0.12),
-    rgba(139, 92, 246, 0.05) 40%,
+    rgba(255, 255, 255, 0.13),
+    rgba(var(--ambilight-a-rgb), 0.06) 40%,
     transparent 72%
   );
   transition: opacity 0.3s ease;
-  pointer-events: none;
-  z-index: 1;
 }
 
 .profile-card:hover .card-glare {
   opacity: 1;
 }
 
-/* Аватарка */
+/* Аватарка (3D-слой + Ambilight + смена темы по клику) */
 .avatar-wrap {
+  position: relative;
+  z-index: 2;
   width: 110px;
   height: 110px;
   border-radius: 20px;
   padding: 2px;
-  background: linear-gradient(135deg, rgba(42, 171, 238, 0.75), rgba(139, 92, 246, 0.85));
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--ambilight-a), var(--ambilight-b));
   box-shadow:
-    0 0 28px rgba(88, 101, 242, 0.32),
-    0 0 58px rgba(42, 171, 238, 0.18);
+    0 0 28px rgba(var(--ambilight-a-rgb), 0.35),
+    0 0 58px rgba(var(--ambilight-b-rgb), 0.2);
   margin-bottom: 18px;
+  transform: translateZ(28px);
+  transition: transform 0.22s ease, box-shadow 0.4s ease, background 0.4s ease;
   animation: avatarGlow 4s ease-in-out infinite alternate;
+}
+
+.avatar-wrap:hover {
+  transform: translateZ(34px) scale(1.03);
+}
+
+.avatar-wrap:active {
+  transform: translateZ(24px) scale(0.97);
 }
 
 @keyframes avatarGlow {
   0% {
-    box-shadow: 0 0 24px rgba(88, 101, 242, 0.28), 0 0 52px rgba(42, 171, 238, 0.14);
+    box-shadow: 0 0 24px rgba(var(--ambilight-a-rgb), 0.32), 0 0 52px rgba(var(--ambilight-b-rgb), 0.16);
   }
   100% {
-    box-shadow: 0 0 34px rgba(139, 92, 246, 0.48), 0 0 68px rgba(6, 182, 212, 0.26);
+    box-shadow: 0 0 36px rgba(var(--ambilight-a-rgb), 0.55), 0 0 72px rgba(var(--ambilight-b-rgb), 0.28);
   }
 }
 
@@ -254,13 +356,16 @@ body {
   background: #0d0e15;
 }
 
-/* Никнейм + анимированный статус */
+/* Никнейм + статус + подпись + теглайн */
 .identity-block {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
+  transform: translateZ(18px);
 }
 
 .name-row {
@@ -280,7 +385,7 @@ body {
   color: #FFFFFF;
   text-shadow:
     0 0 16px rgba(255, 255, 255, 0.28),
-    0 0 34px rgba(124, 58, 237, 0.26);
+    0 0 34px rgba(var(--ambilight-a-rgb), 0.35);
 }
 
 .status-gif {
@@ -299,14 +404,30 @@ body {
   color: var(--text-muted);
 }
 
+.tagline {
+  margin: 4px 0 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
 /* =========================================================
    Сетка неоновых кнопок (2 колонки × 3 ряда)
    ========================================================= */
 .links-grid {
+  position: relative;
+  z-index: 2;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  transform: translateZ(12px);
 }
 
 .neon-btn {
@@ -320,7 +441,7 @@ body {
   gap: 11px;
   width: 100%;
   height: 50px;
-  padding: 0 16px;
+  padding: 0 14px 0 16px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.04);
@@ -410,6 +531,25 @@ body {
   text-overflow: ellipsis;
 }
 
+.neon-btn-copy-badge {
+  position: relative;
+  z-index: 1;
+  margin-left: auto;
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.38);
+  transition: color 0.22s ease;
+  flex-shrink: 0;
+}
+
+.neon-btn-copy-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
 .neon-btn:hover {
   transform: translateY(-2px);
   border-color: var(--neon);
@@ -428,6 +568,10 @@ body {
 .neon-btn:hover .neon-btn-icon {
   color: var(--neon);
   filter: drop-shadow(0 0 8px rgba(var(--neon-rgb), 0.8));
+}
+
+.neon-btn:hover .neon-btn-copy-badge {
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .neon-btn[data-platform="github"]:hover {
@@ -451,6 +595,24 @@ body {
 .neon-btn:focus-visible {
   outline: 2px solid var(--neon);
   outline-offset: 2px;
+}
+
+/* Мягкий неон на тачскринах без hover */
+@media (hover: none), (pointer: coarse) {
+  .neon-btn {
+    border-color: rgba(var(--neon-rgb), 0.34);
+    background: rgba(var(--neon-rgb), 0.06);
+    box-shadow: 0 0 14px rgba(var(--neon-rgb), 0.15);
+  }
+
+  .neon-btn-icon {
+    color: var(--neon);
+    filter: drop-shadow(0 0 6px rgba(var(--neon-rgb), 0.55));
+  }
+
+  .neon-btn[data-platform="github"] .neon-btn-icon {
+    color: #E9D8FD;
+  }
 }
 
 /* Эффект волны и искр при клике */
@@ -482,7 +644,7 @@ body {
 }
 
 /* =========================================================
-   Неоновое уведомление снизу (Discord Toast)
+   Неоновое уведомление снизу (Toast)
    ========================================================= */
 .toast {
   position: fixed;
@@ -497,16 +659,16 @@ body {
   gap: 8px;
   padding: 11px 18px;
   border-radius: 999px;
-  background: rgba(15, 16, 24, 0.9);
+  background: rgba(15, 16, 24, 0.92);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(139, 92, 246, 0.65);
+  border: 1px solid rgba(var(--ambilight-a-rgb), 0.65);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   box-shadow:
-    0 0 26px rgba(88, 101, 242, 0.48),
+    0 0 26px rgba(var(--ambilight-a-rgb), 0.42),
     0 14px 32px rgba(0, 0, 0, 0.65);
   transition:
     opacity 0.26s ease,
@@ -519,15 +681,19 @@ body {
 }
 
 .toast-check {
-  color: #A78BFA;
+  color: var(--ambilight-a);
   font-weight: 700;
-  text-shadow: 0 0 10px rgba(139, 92, 246, 0.9);
+  text-shadow: 0 0 10px rgba(var(--ambilight-a-rgb), 0.9);
 }
 
 /* =========================================================
    Адаптивность под мобильные устройства
    ========================================================= */
 @media (max-width: 480px) {
+  .hud-bar {
+    padding: 12px 14px;
+  }
+
   .profile-card {
     padding: 28px 20px 24px;
     border-radius: 22px;
@@ -553,7 +719,7 @@ body {
 
   .neon-btn {
     height: 46px;
-    padding: 0 14px;
+    padding: 0 12px 0 14px;
   }
 }
 
@@ -564,7 +730,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .neon-orb {
+  .neon-orb,
+  .avatar-wrap,
+  .hud-dot {
     animation: none;
   }
 
