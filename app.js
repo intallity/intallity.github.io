@@ -44,9 +44,7 @@
     particlePalette = [a, b, "255, 255, 255"];
   };
 
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-  const playNicknameTyping = async (el, finalNick) => {
+  const playNicknameTyping = (el, finalNick) => {
     if (!el) return;
     const finalTitle = cfg.pageTitle || finalNick;
 
@@ -56,56 +54,61 @@
       return;
     }
 
-    const setNick = (text) => {
-      el.textContent = text;
-      document.title = text ? `${text}▌` : "▌";
+    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*+?!~";
+    const length = finalNick.length;
+    const stepMs = 190;
+    const startDelay = 240;
+    const scrambleInterval = 38;
+
+    el.classList.add("is-typing");
+    let lastScramble = 0;
+    let current = Array.from({ length }, () => glyphs[Math.floor(Math.random() * glyphs.length)]);
+
+    const tick = (now) => {
+      if (!tick.startTime) tick.startTime = now;
+      const elapsed = now - tick.startTime;
+
+      if (elapsed < startDelay) {
+        if (now - lastScramble >= scrambleInterval) {
+          lastScramble = now;
+          for (let i = 0; i < length; i += 1) {
+            current[i] = glyphs[Math.floor(Math.random() * glyphs.length)];
+          }
+          const text = current.join("");
+          el.textContent = text;
+          document.title = `${text}▌`;
+        }
+        requestAnimationFrame(tick);
+        return;
+      }
+
+      const activeElapsed = elapsed - startDelay;
+      const lockedCount = Math.min(length, Math.floor(activeElapsed / stepMs));
+
+      if (lockedCount >= length) {
+        el.textContent = finalNick;
+        document.title = finalTitle;
+        setTimeout(() => el.classList.remove("is-typing"), 700);
+        return;
+      }
+
+      if (now - lastScramble >= scrambleInterval) {
+        lastScramble = now;
+        for (let i = 0; i < length; i += 1) {
+          current[i] =
+            i < lockedCount
+              ? finalNick[i]
+              : glyphs[Math.floor(Math.random() * glyphs.length)];
+        }
+        const text = current.join("");
+        el.textContent = text;
+        document.title = `${text}▌`;
+      }
+
+      requestAnimationFrame(tick);
     };
 
-    const wrongNick = "revotick";
-    setNick("");
-    el.classList.add("is-typing");
-
-    await sleep(280);
-
-    for (let i = 1; i <= wrongNick.length; i += 1) {
-      setNick(wrongNick.slice(0, i));
-      await sleep(95 + Math.random() * 55);
-    }
-
-    await sleep(580);
-
-    for (let i = wrongNick.length - 1; i >= 0; i -= 1) {
-      setNick(wrongNick.slice(0, i));
-      await sleep(48 + Math.random() * 25);
-    }
-
-    await sleep(240);
-
-    if (finalNick.toLowerCase() === "intally") {
-      const typo = "intaly";
-      for (let i = 1; i <= typo.length; i += 1) {
-        setNick(typo.slice(0, i));
-        await sleep(100 + Math.random() * 55);
-      }
-
-      await sleep(420);
-      setNick("intal");
-      await sleep(180);
-
-      for (let i = 6; i <= finalNick.length; i += 1) {
-        setNick(finalNick.slice(0, i));
-        await sleep(110 + Math.random() * 55);
-      }
-    } else {
-      for (let i = 1; i <= finalNick.length; i += 1) {
-        setNick(finalNick.slice(0, i));
-        await sleep(105 + Math.random() * 55);
-      }
-    }
-
-    await sleep(1100);
-    el.classList.remove("is-typing");
-    document.title = finalTitle;
+    requestAnimationFrame(tick);
   };
 
   const showToast = (text) => {
