@@ -2,13 +2,6 @@
   "use strict";
 
   const cfg = window.CONFIG ?? {};
-  const THEME_STORAGE_KEY = "intally_theme";
-
-  const THEMES = [
-    { key: "", label: "Ambilight" },
-    { key: "nebula", label: "Nebula" },
-    { key: "cyber", label: "Cyber" }
-  ];
 
   const SVG_ICONS = {
     telegram: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.2 4.4L2.9 10.7c-1.1.4-1.1 1.1-.2 1.4l4.1 1.3 1.6 5.1c.2.5.5.7.9.4l2.4-2.3 4.6 3.4c.8.5 1.4.2 1.7-.8l2.9-13.7c.3-1.2-.5-1.7-1.7-1.1zM8.3 12.9l8.5-5.3c.4-.2.8-.1.5.2l-7 6.3-.3 3.1-1.7-4.3z"/></svg>`,
@@ -39,32 +32,80 @@
   )}`;
 
   let toastTimer = null;
-  let ambilightColors = {
-    a: [239, 68, 68],
-    b: [245, 158, 11]
-  };
+  let particlePalette = ["139, 92, 246", "168, 85, 247", "255, 255, 255"];
 
   const prefersReducedMotion = () =>
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-  const readSavedTheme = () => {
-    try {
-      return localStorage.getItem(THEME_STORAGE_KEY) ?? "";
-    } catch {
-      return "";
-    }
+  const refreshParticlePalette = () => {
+    const styles = getComputedStyle(document.documentElement);
+    const a = styles.getPropertyValue("--ambilight-a-rgb").trim() || "139, 92, 246";
+    const b = styles.getPropertyValue("--ambilight-b-rgb").trim() || "168, 85, 247";
+    particlePalette = [a, b, "255, 255, 255"];
   };
 
-  const saveTheme = (key) => {
-    try {
-      if (key) {
-        localStorage.setItem(THEME_STORAGE_KEY, key);
-      } else {
-        localStorage.removeItem(THEME_STORAGE_KEY);
-      }
-    } catch {
-      // Игнорируем ограничения storage (private mode и т.п.)
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const playNicknameTyping = async (el, finalNick) => {
+    if (!el) return;
+    const finalTitle = cfg.pageTitle || finalNick;
+
+    if (prefersReducedMotion()) {
+      el.textContent = finalNick;
+      document.title = finalTitle;
+      return;
     }
+
+    const setNick = (text) => {
+      el.textContent = text;
+      document.title = text ? `${text}▌` : "▌";
+    };
+
+    const wrongNick = "revotick";
+    setNick("");
+    el.classList.add("is-typing");
+
+    await sleep(280);
+
+    for (let i = 1; i <= wrongNick.length; i += 1) {
+      setNick(wrongNick.slice(0, i));
+      await sleep(95 + Math.random() * 55);
+    }
+
+    await sleep(580);
+
+    for (let i = wrongNick.length - 1; i >= 0; i -= 1) {
+      setNick(wrongNick.slice(0, i));
+      await sleep(48 + Math.random() * 25);
+    }
+
+    await sleep(240);
+
+    if (finalNick.toLowerCase() === "intally") {
+      const typo = "intaly";
+      for (let i = 1; i <= typo.length; i += 1) {
+        setNick(typo.slice(0, i));
+        await sleep(100 + Math.random() * 55);
+      }
+
+      await sleep(420);
+      setNick("intal");
+      await sleep(180);
+
+      for (let i = 6; i <= finalNick.length; i += 1) {
+        setNick(finalNick.slice(0, i));
+        await sleep(110 + Math.random() * 55);
+      }
+    } else {
+      for (let i = 1; i <= finalNick.length; i += 1) {
+        setNick(finalNick.slice(0, i));
+        await sleep(105 + Math.random() * 55);
+      }
+    }
+
+    await sleep(1100);
+    el.classList.remove("is-typing");
+    document.title = finalTitle;
   };
 
   const showToast = (text) => {
@@ -109,72 +150,6 @@
       }
     }
     fallbackCopy(text);
-  };
-
-  const applyAmbilightVars = (rgbA, rgbB) => {
-    const { style } = document.documentElement;
-    style.setProperty("--ambilight-a", `rgb(${rgbA.join(",")})`);
-    style.setProperty("--ambilight-a-rgb", rgbA.join(", "));
-    style.setProperty("--ambilight-b", `rgb(${rgbB.join(",")})`);
-    style.setProperty("--ambilight-b-rgb", rgbB.join(", "));
-  };
-
-  const clearAmbilightVars = () => {
-    const { style } = document.documentElement;
-    style.removeProperty("--ambilight-a");
-    style.removeProperty("--ambilight-a-rgb");
-    style.removeProperty("--ambilight-b");
-    style.removeProperty("--ambilight-b-rgb");
-  };
-
-  const extractAmbilight = (img) => {
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = 16;
-      canvas.height = 16;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      ctx.drawImage(img, 0, 0, 16, 16);
-      const { data } = ctx.getImageData(0, 0, 16, 16);
-
-      let bestScore = -1;
-      let best = [239, 68, 68];
-      let secondScore = -1;
-      let second = [245, 158, 11];
-
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        const sat = Math.max(r, g, b) - Math.min(r, g, b);
-        const lum = (r + g + b) / 3;
-        if (lum < 35 || lum > 235 || sat < 35) continue;
-
-        const score = sat * (1 - Math.abs(lum - 135) / 140);
-        if (score > bestScore) {
-          secondScore = bestScore;
-          second = best;
-          bestScore = score;
-          best = [r, g, b];
-        } else if (
-          score > secondScore &&
-          Math.abs(r - best[0]) + Math.abs(g - best[1]) + Math.abs(b - best[2]) > 75
-        ) {
-          secondScore = score;
-          second = [r, g, b];
-        }
-      }
-
-      if (bestScore > 0) {
-        ambilightColors = { a: best, b: second };
-        if (!document.body.dataset.theme) {
-          applyAmbilightVars(best, second);
-        }
-      }
-    } catch {
-      // Если canvas защищён CORS, оставляем дефолтную тёплую палитру
-    }
   };
 
   const spawnRipple = (btn, clientX, clientY) => {
@@ -222,16 +197,6 @@
     }
   };
 
-  const applyTheme = (themeKey) => {
-    if (themeKey) {
-      document.body.dataset.theme = themeKey;
-      clearAmbilightVars();
-    } else {
-      delete document.body.dataset.theme;
-      applyAmbilightVars(ambilightColors.a, ambilightColors.b);
-    }
-  };
-
   const initProfile = () => {
     if (cfg.pageTitle) {
       document.title = cfg.pageTitle;
@@ -239,35 +204,18 @@
 
     const nickEl = document.getElementById("profile-nickname");
     const subEl = document.getElementById("profile-subtitle");
-    const tagEl = document.getElementById("profile-tagline");
     const avatarEl = document.getElementById("profile-avatar");
-    const avatarWrapEl = document.getElementById("avatar-wrap");
     const statusEl = document.getElementById("profile-status");
 
-    if (nickEl) nickEl.textContent = cfg.nickname || "intally";
+    const finalNick = cfg.nickname || "intally";
+    if (nickEl) playNicknameTyping(nickEl, finalNick);
     if (subEl) subEl.textContent = cfg.subtitle || "Ivan Dolinskiy";
-    if (tagEl) {
-      if (cfg.tagline) {
-        tagEl.textContent = cfg.tagline;
-      } else {
-        tagEl.style.display = "none";
-      }
-    }
 
-    const savedKey = readSavedTheme();
-    const savedIdx = THEMES.findIndex((t) => t.key === savedKey);
-    let themeIdx = savedIdx >= 0 ? savedIdx : 0;
-    if (THEMES[themeIdx].key) {
-      applyTheme(THEMES[themeIdx].key);
-    }
+    refreshParticlePalette();
 
     if (avatarEl) {
       avatarEl.src = cfg.avatar || "./avatar.png";
-      avatarEl.alt = cfg.nickname || "intally";
-      avatarEl.addEventListener("load", () => extractAmbilight(avatarEl));
-      if (avatarEl.complete && avatarEl.naturalWidth > 0) {
-        extractAmbilight(avatarEl);
-      }
+      avatarEl.alt = finalNick;
       avatarEl.addEventListener(
         "error",
         () => {
@@ -275,26 +223,6 @@
         },
         { once: true }
       );
-    }
-
-    if (avatarWrapEl) {
-      avatarWrapEl.addEventListener("click", (e) => {
-        themeIdx = (themeIdx + 1) % THEMES.length;
-        const next = THEMES[themeIdx];
-        applyTheme(next.key);
-        saveTheme(next.key);
-
-        const rect = avatarWrapEl.getBoundingClientRect();
-        const accent = getComputedStyle(document.documentElement)
-          .getPropertyValue("--ambilight-a")
-          .trim();
-        spawnSparks(
-          e.clientX || rect.left + rect.width / 2,
-          e.clientY || rect.top + rect.height / 2,
-          accent
-        );
-        showToast(`Тема: ${next.label}`);
-      });
     }
 
     if (statusEl) {
@@ -329,7 +257,11 @@
     grid.innerHTML = "";
     const fragment = document.createDocumentFragment();
 
-    (cfg.links ?? []).forEach((link) => {
+    const isFinePointer =
+      window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
+    const enableMagnet = isFinePointer && !prefersReducedMotion();
+
+    (cfg.links ?? []).forEach((link, idx) => {
       let el;
       let badgeResetTimer = null;
 
@@ -387,6 +319,23 @@
 
       el.className = "neon-btn";
       el.dataset.platform = link.id;
+      el.style.setProperty("--stagger", String(idx));
+
+      if (enableMagnet) {
+        el.addEventListener("pointermove", (e) => {
+          if (e.pointerType && e.pointerType !== "mouse") return;
+          const rect = el.getBoundingClientRect();
+          const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          el.style.setProperty("--mag-x", `${(normX * 4).toFixed(2)}px`);
+          el.style.setProperty("--mag-y", `${(normY * 3).toFixed(2)}px`);
+        });
+        el.addEventListener("pointerleave", () => {
+          el.style.setProperty("--mag-x", "0px");
+          el.style.setProperty("--mag-y", "0px");
+        });
+      }
+
       fragment.appendChild(el);
     });
 
@@ -418,7 +367,7 @@
       spawnSparks(
         e.clientX || rect.left + rect.width / 2,
         e.clientY || rect.top + rect.height / 2,
-        "#2AABEE"
+        "#8B5CF6"
       );
       showToast("Ссылка на визитку скопирована");
     });
@@ -435,7 +384,7 @@
     let h = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const mouse = { x: -9999, y: -9999 };
-    const COLORS = ["rgba(42,171,238,", "rgba(124,58,237,", "rgba(239,68,68,", "rgba(255,255,255,"];
+    refreshParticlePalette();
 
     const resize = () => {
       w = window.innerWidth;
@@ -453,15 +402,20 @@
       mouse.y = e.clientY;
     });
 
-    const count = w < 600 ? 22 : 42;
+    document.addEventListener("mouseleave", () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    });
+
+    const count = w < 600 ? 24 : 46;
     const particles = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * w,
       y: Math.random() * h,
       r: 1 + Math.random() * 2,
       vx: (Math.random() - 0.5) * 0.28,
       vy: -0.18 - Math.random() * 0.35,
-      alpha: 0.2 + Math.random() * 0.45,
-      color: COLORS[i % COLORS.length]
+      alpha: 0.22 + Math.random() * 0.45,
+      paletteIdx: i % 3
     }));
 
     let rafId = null;
@@ -473,7 +427,11 @@
       }
 
       ctx.clearRect(0, 0, w, h);
-      for (const p of particles) {
+      const linkDist = 125;
+      const mouseLinkDist = 155;
+
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
         const dx = p.x - mouse.x;
         const dy = p.y - mouse.y;
         const dist = Math.hypot(dx, dy);
@@ -493,9 +451,37 @@
         if (p.x < -10) p.x = w + 10;
         if (p.x > w + 10) p.x = -10;
 
+        const rgb = particlePalette[p.paletteIdx % particlePalette.length];
+
+        for (let j = i + 1; j < particles.length; j += 1) {
+          const q = particles[j];
+          const lx = p.x - q.x;
+          const ly = p.y - q.y;
+          const d = Math.hypot(lx, ly);
+          if (d < linkDist) {
+            const lineAlpha = (1 - d / linkDist) * 0.16;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${lineAlpha.toFixed(3)})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+
+        if (mouse.x > -1000 && dist < mouseLinkDist) {
+          const mAlpha = (1 - dist / mouseLinkDist) * 0.25;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(${particlePalette[0]}, ${mAlpha.toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `${p.color}${p.alpha})`;
+        ctx.fillStyle = `rgba(${rgb}, ${p.alpha})`;
         ctx.fill();
       }
 

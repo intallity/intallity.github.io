@@ -14,24 +14,10 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --mx: 50%;
   --my: 50%;
-  --ambilight-a: #EF4444;
-  --ambilight-a-rgb: 239, 68, 68;
-  --ambilight-b: #F59E0B;
-  --ambilight-b-rgb: 245, 158, 11;
-}
-
-body[data-theme="nebula"] {
-  --ambilight-a: #2AABEE;
-  --ambilight-a-rgb: 42, 171, 238;
-  --ambilight-b: #8B5CF6;
-  --ambilight-b-rgb: 139, 92, 246;
-}
-
-body[data-theme="cyber"] {
-  --ambilight-a: #06B6D4;
-  --ambilight-a-rgb: 6, 182, 212;
-  --ambilight-b: #EC4899;
-  --ambilight-b-rgb: 236, 72, 153;
+  --ambilight-a: #8B5CF6;
+  --ambilight-a-rgb: 139, 92, 246;
+  --ambilight-b: #A855F7;
+  --ambilight-b-rgb: 168, 85, 247;
 }
 
 *,
@@ -112,8 +98,8 @@ body {
   opacity: 0.2;
   background: radial-gradient(
     circle,
-    rgba(6, 182, 212, 0.68) 0%,
-    rgba(6, 182, 212, 0.22) 38%,
+    rgba(192, 132, 252, 0.6) 0%,
+    rgba(139, 92, 246, 0.2) 38%,
     transparent 70%
   );
   animation: orbDriftC 20s ease-in-out infinite alternate;
@@ -260,7 +246,23 @@ body {
   align-items: center;
   text-align: center;
   transform-style: preserve-3d;
-  will-change: transform;
+  will-change: transform, opacity, filter;
+  animation: cardReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes cardReveal {
+  0% {
+    opacity: 0;
+    scale: 0.94;
+    filter: blur(10px);
+    translate: 0 18px;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+    translate: 0 0;
+  }
 }
 
 .card-effects-clip {
@@ -281,7 +283,7 @@ body {
     from var(--border-angle, 0deg),
     rgba(var(--ambilight-a-rgb), 0.68),
     rgba(var(--ambilight-b-rgb), 0.72),
-    rgba(42, 171, 238, 0.45),
+    rgba(192, 132, 252, 0.48),
     rgba(255, 255, 255, 0.08),
     rgba(var(--ambilight-a-rgb), 0.68)
   );
@@ -293,13 +295,11 @@ body {
   transition: opacity 0.35s ease;
   pointer-events: none;
   z-index: 3;
-  animation: borderSpin 8s linear infinite;
-  animation-play-state: paused;
+  animation: borderSpin 14s linear infinite;
 }
 
 .profile-card:hover .card-border-glow {
-  opacity: 0.92;
-  animation-play-state: running;
+  opacity: 0.94;
 }
 
 @keyframes borderSpin {
@@ -325,7 +325,7 @@ body {
   opacity: 1;
 }
 
-/* Аватарка (3D-слой + Ambilight + смена темы по клику) */
+/* Аватарка (3D-слой + фиолетовый неон) */
 .avatar-wrap {
   position: relative;
   z-index: 2;
@@ -334,7 +334,6 @@ body {
   border-radius: 20px;
   padding: 2px;
   border: none;
-  cursor: pointer;
   background: linear-gradient(135deg, var(--ambilight-a), var(--ambilight-b));
   box-shadow:
     0 0 28px rgba(var(--ambilight-a-rgb), 0.35),
@@ -342,7 +341,9 @@ body {
   margin-bottom: 18px;
   transform: translateZ(28px);
   transition: transform 0.22s ease, box-shadow 0.4s ease, background 0.4s ease;
-  animation: avatarGlow 4s ease-in-out infinite alternate;
+  animation:
+    avatarGlow 4s ease-in-out infinite alternate,
+    itemReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
 }
 
 .avatar-wrap:hover {
@@ -386,6 +387,20 @@ body {
   gap: 5px;
   margin-bottom: 24px;
   transform: translateZ(18px);
+  animation: itemReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+
+@keyframes itemReveal {
+  0% {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
 }
 
 .name-row {
@@ -397,15 +412,56 @@ body {
 
 .nickname {
   margin: 0;
+  min-height: 1.1em;
   font-family: var(--font-display);
   font-size: 30px;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.01em;
   color: #FFFFFF;
-  text-shadow:
-    0 0 16px rgba(255, 255, 255, 0.28),
-    0 0 34px rgba(var(--ambilight-a-rgb), 0.35);
+  background: linear-gradient(
+    110deg,
+    #FFFFFF 38%,
+    rgba(var(--ambilight-a-rgb), 0.92) 48%,
+    rgba(255, 255, 255, 0.98) 52%,
+    #FFFFFF 62%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 0 14px rgba(255, 255, 255, 0.22))
+    drop-shadow(0 0 26px rgba(var(--ambilight-a-rgb), 0.32));
+  animation: nickShimmer 6s ease-in-out infinite;
+}
+
+.nickname.is-typing::after {
+  content: "";
+  display: inline-block;
+  width: 2.5px;
+  height: 0.84em;
+  margin-left: 4px;
+  vertical-align: -0.06em;
+  border-radius: 2px;
+  background: var(--ambilight-a);
+  box-shadow: 0 0 10px var(--ambilight-a);
+  animation: caretBlink 0.72s step-end infinite;
+}
+
+@keyframes caretBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes nickShimmer {
+  0%, 62% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 .status-gif {
@@ -453,6 +509,8 @@ body {
 .neon-btn {
   --neon: #FFFFFF;
   --neon-rgb: 255, 255, 255;
+  --mag-x: 0px;
+  --mag-y: 0px;
 
   position: relative;
   overflow: hidden;
@@ -471,12 +529,39 @@ body {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  translate: var(--mag-x) var(--mag-y);
+  animation: itemReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(0.26s + var(--stagger, 0) * 60ms) backwards;
   transition:
+    translate 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.22s ease,
     box-shadow 0.22s ease,
     color 0.22s ease,
     background-color 0.22s ease;
+}
+
+.neon-btn::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.neon-btn:hover::after {
+  left: 135%;
+  opacity: 1;
 }
 
 .neon-btn::before {
@@ -752,12 +837,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .neon-orb,
   .avatar-wrap,
-  .card-border-glow {
+  .card-border-glow,
+  .profile-card,
+  .identity-block,
+  .nickname,
+  .neon-btn {
     animation: none;
   }
 
   .profile-card,
   .neon-btn,
+  .neon-btn::after,
   .toast {
     transition: none;
   }
