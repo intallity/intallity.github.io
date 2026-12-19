@@ -1,63 +1,38 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>intally — Ivan Dolinskiy</title>
   <meta name="description" content="intally — Ivan Dolinskiy">
-  <meta name="theme-color" content="#050508">
+  <meta name="theme-color" content="#151214">
   <link rel="icon" type="image/png" href="./avatar.png">
-
-  <!-- OpenGraph / превью для Telegram и Discord -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://intallity.github.io/">
-  <meta property="og:title" content="intally — Ivan Dolinskiy">
-  <meta property="og:description" content="личный хаб и ссылки">
-  <meta property="og:image" content="https://intallity.github.io/avatar.png">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="intally — Ivan Dolinskiy">
-  <meta name="twitter:description" content="личный хаб и ссылки">
-  <meta name="twitter:image" content="https://intallity.github.io/avatar.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Атмосферный фон -->
-  <div class="bg-scene" aria-hidden="true">
-    <div class="neon-orb orb-blue"></div>
-    <div class="neon-orb orb-violet"></div>
-    <div class="neon-orb orb-cyan"></div>
-    <canvas id="bg-particles" class="bg-particles"></canvas>
-    <div class="bg-noise"></div>
-    <div id="cursor-glow" class="cursor-glow"></div>
-  </div>
-
-  <!-- Минималистичный HUD -->
-  <header class="hud-bar" aria-label="Панель действий">
+  <header class="hud-bar" aria-label="Actions">
     <button
       type="button"
       id="hud-share-btn"
-      class="hud-pill hud-btn"
-      title="Поделиться ссылкой на визитку"
-      aria-label="Поделиться ссылкой на визитку"
+      class="hud-btn"
+      title="Share link"
+      aria-label="Share link"
     >
-      <span aria-hidden="true">↗</span>
+      <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
       <span>Share</span>
     </button>
   </header>
 
-  <!-- Центральная карточка профиля -->
   <main class="stage">
-    <section id="profile-card" class="profile-card" aria-label="Профиль intally">
-      <div class="card-border-glow" aria-hidden="true"></div>
-      <div class="card-effects-clip" aria-hidden="true">
-        <div id="card-glare" class="card-glare"></div>
-      </div>
-
-      <div id="avatar-wrap" class="avatar-wrap">
+    <section id="profile-card" class="profile-card" aria-label="intally profile">
+      <div class="avatar-wrap">
         <img id="profile-avatar" class="avatar-img" src="./avatar.png" alt="intally" draggable="false">
       </div>
 
@@ -69,14 +44,15 @@
         <p id="profile-subtitle" class="subtitle">Ivan Dolinskiy</p>
       </div>
 
-      <div id="links-grid" class="links-grid" aria-label="Ссылки и соцсети"></div>
+      <div id="links-grid" class="links-grid" aria-label="Links"></div>
     </section>
   </main>
 
-  <!-- Нижнее неоновое уведомление -->
   <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true">
-    <span class="toast-check" aria-hidden="true">✓</span>
-    <span id="toast-text">Ник intally скопирован</span>
+    <svg class="ui-icon toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+    <span id="toast-text">Copied intally</span>
   </div>
 
   <script src="config.js" defer></script>

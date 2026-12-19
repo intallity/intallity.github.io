@@ -1,23 +1,25 @@
-@property --border-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
 :root {
-  --bg-base: #050508;
-  --card-bg: rgba(15, 16, 24, 0.72);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --text-primary: #FFFFFF;
-  --text-muted: rgba(255, 255, 255, 0.58);
-  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --mx: 50%;
-  --my: 50%;
-  --ambilight-a: #8B5CF6;
-  --ambilight-a-rgb: 139, 92, 246;
-  --ambilight-b: #A855F7;
-  --ambilight-b-rgb: 168, 85, 247;
+  --bg-deep: #110f10;
+  --bg-base: #151214;
+  --card-bg: #1b181a;
+  --surface-raised: #242023;
+  --surface-hover: #2c272b;
+
+  --hairline: rgba(240, 232, 228, 0.08);
+  --hairline-strong: rgba(240, 232, 228, 0.16);
+  --top-highlight: rgba(240, 232, 228, 0.08);
+
+  --text-primary: #f0e8e4;
+  --text-secondary: #aba19d;
+  --text-muted: #887e7a;
+
+  --accent: #c97d63;
+  --accent-bg: rgba(201, 125, 99, 0.12);
+
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *,
@@ -42,365 +44,134 @@ body {
   overflow-x: hidden;
 }
 
-/* =========================================================
-   Фоновая сцена, сферы, частицы, шум и свет за курсором
-   ========================================================= */
-.bg-scene {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background-color: var(--bg-base);
-}
-
-.neon-orb {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.28;
-  will-change: transform;
-  transition: background 0.8s ease;
-}
-
-.orb-blue {
-  width: 720px;
-  height: 720px;
-  top: -22%;
-  left: -14%;
-  background: radial-gradient(
-    circle,
-    rgba(var(--ambilight-a-rgb), 0.72) 0%,
-    rgba(var(--ambilight-a-rgb), 0.28) 38%,
-    transparent 70%
-  );
-  animation: orbDriftA 18s ease-in-out infinite alternate;
-}
-
-.orb-violet {
-  width: 760px;
-  height: 760px;
-  bottom: -24%;
-  right: -16%;
-  background: radial-gradient(
-    circle,
-    rgba(var(--ambilight-b-rgb), 0.72) 0%,
-    rgba(var(--ambilight-b-rgb), 0.28) 38%,
-    transparent 70%
-  );
-  animation: orbDriftB 22s ease-in-out infinite alternate;
-}
-
-.orb-cyan {
-  width: 600px;
-  height: 600px;
-  top: 42%;
-  left: 52%;
-  opacity: 0.2;
-  background: radial-gradient(
-    circle,
-    rgba(192, 132, 252, 0.6) 0%,
-    rgba(139, 92, 246, 0.2) 38%,
-    transparent 70%
-  );
-  animation: orbDriftC 20s ease-in-out infinite alternate;
-}
-
-@keyframes orbDriftA {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(60px, 45px) scale(1.08); }
-}
-
-@keyframes orbDriftB {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-55px, -40px) scale(1.06); }
-}
-
-@keyframes orbDriftC {
-  0% { transform: translate(-50%, -50%) scale(1); }
-  100% { transform: translate(-42%, -58%) scale(1.1); }
-}
-
-.bg-particles {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.ui-icon {
+  width: 16px;
+  height: 16px;
   display: block;
-}
-
-.bg-noise {
-  position: absolute;
-  inset: 0;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.cursor-glow {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  background: radial-gradient(
-    560px circle at var(--mx) var(--my),
-    rgba(var(--ambilight-a-rgb), 0.15),
-    rgba(var(--ambilight-b-rgb), 0.07) 35%,
-    transparent 70%
-  );
-}
-
-.cursor-glow.active {
-  opacity: 1;
-}
-
-@media (hover: none), (pointer: coarse) {
-  .cursor-glow {
-    display: none;
-  }
+  flex-shrink: 0;
 }
 
 /* =========================================================
-   Минималистичный HUD сверху
+   Top Action Bar
    ========================================================= */
 .hud-bar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 15;
-  padding: 18px 24px;
+  z-index: 10;
+  padding: 16px 24px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   pointer-events: none;
 }
 
-.hud-pill {
+.hud-btn {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 32px;
   padding: 0 12px;
-  border-radius: 999px;
-  background: rgba(15, 16, 24, 0.58);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.72);
+  border-radius: 8px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--hairline);
+  box-shadow: inset 0 1px 0 var(--top-highlight);
+  color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-}
-
-.hud-btn {
+  line-height: 20px;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
 .hud-btn:hover {
-  color: #FFFFFF;
-  border-color: rgba(var(--ambilight-a-rgb), 0.65);
-  box-shadow: 0 0 16px rgba(var(--ambilight-a-rgb), 0.28);
+  background-color: var(--surface-raised);
+  border-color: var(--hairline-strong);
+  color: var(--text-primary);
 }
 
 .hud-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 .hud-btn:focus-visible {
-  outline: 2px solid var(--ambilight-a);
-  outline-offset: 3px;
-  color: #FFFFFF;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  color: var(--text-primary);
 }
 
 /* =========================================================
-   Сцена и центральная 3D-карточка (Dark Glassmorphism)
+   Stage & Profile Card
    ========================================================= */
 .stage {
   position: relative;
-  z-index: 1;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 64px 0 36px;
+  padding: 64px 16px 40px;
 }
 
 .profile-card {
-  position: relative;
-  width: 92%;
-  max-width: 460px;
-  padding: 36px 30px 32px;
-  border-radius: 24px;
-  background: var(--card-bg);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--card-border);
-  box-shadow:
-    0 28px 72px rgba(0, 0, 0, 0.68),
-    0 0 46px rgba(var(--ambilight-a-rgb), 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  width: 100%;
+  max-width: 440px;
+  padding: 24px;
+  border-radius: 16px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--hairline);
+  box-shadow: inset 0 1px 0 var(--top-highlight);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  transform-style: preserve-3d;
-  will-change: transform, opacity, filter;
-  animation: cardReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: cardReveal 360ms var(--ease-out) backwards;
 }
 
 @keyframes cardReveal {
   0% {
     opacity: 0;
-    scale: 0.94;
-    filter: blur(10px);
-    translate: 0 18px;
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
-    scale: 1;
-    filter: blur(0);
-    translate: 0 0;
+    transform: translateY(0);
   }
 }
 
-.card-effects-clip {
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.card-border-glow {
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  padding: 1px;
-  background: conic-gradient(
-    from var(--border-angle, 0deg),
-    rgba(var(--ambilight-a-rgb), 0.68),
-    rgba(var(--ambilight-b-rgb), 0.72),
-    rgba(192, 132, 252, 0.48),
-    rgba(255, 255, 255, 0.08),
-    rgba(var(--ambilight-a-rgb), 0.68)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0.48;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-  z-index: 3;
-  animation: borderSpin 14s linear infinite;
-}
-
-.profile-card:hover .card-border-glow {
-  opacity: 0.94;
-}
-
-@keyframes borderSpin {
-  to {
-    --border-angle: 360deg;
-  }
-}
-
-.card-glare {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(
-    360px circle at var(--gx, 50%) var(--gy, 30%),
-    rgba(255, 255, 255, 0.13),
-    rgba(var(--ambilight-a-rgb), 0.06) 40%,
-    transparent 72%
-  );
-  transition: opacity 0.3s ease;
-}
-
-.profile-card:hover .card-glare {
-  opacity: 1;
-}
-
-/* Аватарка (3D-слой + фиолетовый неон) */
+/* =========================================================
+   Avatar & Identity
+   ========================================================= */
 .avatar-wrap {
-  position: relative;
-  z-index: 2;
-  width: 110px;
-  height: 110px;
-  border-radius: 20px;
-  padding: 2px;
-  border: none;
-  background: linear-gradient(135deg, var(--ambilight-a), var(--ambilight-b));
-  box-shadow:
-    0 0 28px rgba(var(--ambilight-a-rgb), 0.35),
-    0 0 58px rgba(var(--ambilight-b-rgb), 0.2);
-  margin-bottom: 18px;
-  transform: translateZ(28px);
-  transition: transform 0.22s ease, box-shadow 0.4s ease, background 0.4s ease;
-  animation:
-    avatarGlow 4s ease-in-out infinite alternate,
-    itemReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
-}
-
-.avatar-wrap:hover {
-  transform: translateZ(34px) scale(1.03);
-}
-
-.avatar-wrap:active {
-  transform: translateZ(24px) scale(0.97);
-}
-
-.avatar-wrap:focus-visible {
-  outline: 2px solid var(--ambilight-a);
-  outline-offset: 4px;
-}
-
-@keyframes avatarGlow {
-  0% {
-    box-shadow: 0 0 24px rgba(var(--ambilight-a-rgb), 0.32), 0 0 52px rgba(var(--ambilight-b-rgb), 0.16);
-  }
-  100% {
-    box-shadow: 0 0 36px rgba(var(--ambilight-a-rgb), 0.55), 0 0 72px rgba(var(--ambilight-b-rgb), 0.28);
-  }
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--bg-deep);
+  overflow: hidden;
+  margin-bottom: 16px;
 }
 
 .avatar-img {
   width: 100%;
   height: 100%;
-  border-radius: 18px;
   object-fit: cover;
   display: block;
-  background: #0d0e15;
 }
 
-/* Никнейм + статус + подпись + теглайн */
 .identity-block {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin-bottom: 24px;
-  transform: translateZ(18px);
-  animation: itemReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
-}
-
-@keyframes itemReveal {
-  0% {
-    opacity: 0;
-    translate: 0 14px;
-    filter: blur(4px);
-  }
-  100% {
-    opacity: 1;
-    translate: 0 0;
-    filter: blur(0);
-  }
 }
 
 .name-row {
@@ -412,372 +183,179 @@ body {
 
 .nickname {
   margin: 0;
-  min-height: 1.1em;
-  font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
   letter-spacing: -0.01em;
-  color: #FFFFFF;
-  background: linear-gradient(
-    110deg,
-    #FFFFFF 38%,
-    rgba(var(--ambilight-a-rgb), 0.92) 48%,
-    rgba(255, 255, 255, 0.98) 52%,
-    #FFFFFF 62%
-  );
-  background-size: 240% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter:
-    drop-shadow(0 0 14px rgba(255, 255, 255, 0.22))
-    drop-shadow(0 0 26px rgba(var(--ambilight-a-rgb), 0.32));
-  animation: nickShimmer 6s ease-in-out infinite;
-}
-
-.nickname.is-typing::after {
-  content: "";
-  display: inline-block;
-  width: 2.5px;
-  height: 0.84em;
-  margin-left: 4px;
-  vertical-align: -0.06em;
-  border-radius: 2px;
-  background: var(--ambilight-a);
-  box-shadow: 0 0 10px var(--ambilight-a);
-  animation: caretBlink 0.72s step-end infinite;
-}
-
-@keyframes caretBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-@keyframes nickShimmer {
-  0%, 62% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
+  color: var(--text-primary);
 }
 
 .status-gif {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
-  display: inline-block;
+  display: block;
   flex-shrink: 0;
 }
 
 .subtitle {
   margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-
-.tagline {
-  margin: 4px 0 0;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.03);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: var(--text-secondary);
 }
 
 /* =========================================================
-   Сетка неоновых кнопок (2 колонки × 3 ряда)
+   Links Sections & Grid
    ========================================================= */
 .links-grid {
-  position: relative;
-  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.links-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.links-section-title {
+  margin: 0;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+
+.links-section-grid {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  transform: translateZ(12px);
+  gap: 8px;
 }
 
-.neon-btn {
-  --neon: #FFFFFF;
-  --neon-rgb: 255, 255, 255;
-  --mag-x: 0px;
-  --mag-y: 0px;
-
-  position: relative;
-  overflow: hidden;
+.link-btn {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   width: 100%;
-  height: 50px;
-  padding: 0 14px 0 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.9);
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background-color: var(--surface-raised);
+  box-shadow: inset 0 1px 0 var(--top-highlight);
+  color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 500;
+  line-height: 20px;
   text-decoration: none;
   cursor: pointer;
-  translate: var(--mag-x) var(--mag-y);
-  animation: itemReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(0.26s + var(--stagger, 0) * 60ms) backwards;
   transition:
-    translate 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.22s ease,
-    box-shadow 0.22s ease,
-    color 0.22s ease,
-    background-color 0.22s ease;
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
-.neon-btn::after {
-  content: "";
-  position: absolute;
-  top: -20%;
-  left: -75%;
-  width: 55%;
-  height: 140%;
-  background: linear-gradient(
-    110deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.22) 50%,
-    transparent 100%
-  );
-  transform: skewX(-22deg);
-  pointer-events: none;
-  opacity: 0;
-  transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+.link-btn:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--hairline-strong);
 }
 
-.neon-btn:hover::after {
-  left: 135%;
-  opacity: 1;
+.link-btn:active {
+  transform: scale(0.98);
 }
 
-.neon-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(
-    140% 140% at 15% 50%,
-    rgba(var(--neon-rgb), 0.22) 0%,
-    rgba(var(--neon-rgb), 0.06) 55%,
-    transparent 100%
-  );
-  transition: opacity 0.22s ease;
-  pointer-events: none;
+.link-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.neon-btn[data-platform="telegram"] {
-  --neon: #2AABEE;
-  --neon-rgb: 42, 171, 238;
-}
-
-.neon-btn[data-platform="youtube"] {
-  --neon: #FF0033;
-  --neon-rgb: 255, 0, 51;
-}
-
-.neon-btn[data-platform="discord"] {
-  --neon: #5865F2;
-  --neon-rgb: 88, 101, 242;
-}
-
-.neon-btn[data-platform="soundcloud"] {
-  --neon: #FF5500;
-  --neon-rgb: 255, 85, 0;
-}
-
-.neon-btn[data-platform="steam"] {
-  --neon: #66C0F4;
-  --neon-rgb: 102, 192, 244;
-}
-
-.neon-btn[data-platform="github"] {
-  --neon: #A371F7;
-  --neon-rgb: 163, 113, 247;
-}
-
-.neon-btn-icon {
-  position: relative;
-  z-index: 1;
-  width: 20px;
-  height: 20px;
+.link-btn-icon {
+  width: 16px;
+  height: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: rgba(255, 255, 255, 0.78);
-  transition: color 0.22s ease, filter 0.22s ease;
+  color: var(--text-secondary);
+  transition: color 150ms var(--ease-out);
 }
 
-.neon-btn-icon svg {
-  width: 20px;
-  height: 20px;
+.link-btn-icon svg {
+  width: 16px;
+  height: 16px;
   display: block;
 }
 
-.neon-btn-label {
-  position: relative;
-  z-index: 1;
+.link-btn:hover .link-btn-icon {
+  color: var(--text-primary);
+}
+
+.link-btn-label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.neon-btn-copy-badge {
-  position: relative;
-  z-index: 1;
+.link-btn-action {
   margin-left: auto;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.38);
-  transition: color 0.22s ease;
+  color: var(--text-muted);
   flex-shrink: 0;
+  transition: color 150ms var(--ease-out);
 }
 
-.neon-btn-copy-badge svg {
-  width: 14px;
-  height: 14px;
+.link-btn:hover .link-btn-action {
+  color: var(--text-secondary);
 }
 
-.neon-btn:hover {
-  transform: translateY(-2px);
-  border-color: var(--neon);
-  background: rgba(var(--neon-rgb), 0.08);
-  color: #FFFFFF;
-  box-shadow:
-    0 0 22px rgba(var(--neon-rgb), 0.42),
-    0 10px 26px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-.neon-btn:hover::before {
-  opacity: 1;
-}
-
-.neon-btn:hover .neon-btn-icon {
-  color: var(--neon);
-  filter: drop-shadow(0 0 8px rgba(var(--neon-rgb), 0.8));
-}
-
-.neon-btn:hover .neon-btn-copy-badge {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.neon-btn[data-platform="github"]:hover {
-  border-color: #C49BFF;
-  box-shadow:
-    0 0 22px rgba(163, 113, 247, 0.48),
-    0 0 8px rgba(255, 255, 255, 0.3),
-    0 10px 26px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
-}
-
-.neon-btn[data-platform="github"]:hover .neon-btn-icon {
-  color: #FFFFFF;
-  filter: drop-shadow(0 0 9px rgba(163, 113, 247, 0.95));
-}
-
-.neon-btn:active {
-  transform: translateY(0) scale(0.97);
-}
-
-.neon-btn:focus-visible {
-  outline: 2px solid var(--neon);
-  outline-offset: 2px;
-}
-
-/* Мягкий неон на тачскринах без hover */
-@media (hover: none), (pointer: coarse) {
-  .neon-btn {
-    border-color: rgba(var(--neon-rgb), 0.34);
-    background: rgba(var(--neon-rgb), 0.06);
-    box-shadow: 0 0 14px rgba(var(--neon-rgb), 0.15);
-  }
-
-  .neon-btn-icon {
-    color: var(--neon);
-    filter: drop-shadow(0 0 6px rgba(var(--neon-rgb), 0.55));
-  }
-
-  .neon-btn[data-platform="github"] .neon-btn-icon {
-    color: #E9D8FD;
-  }
-}
-
-/* Эффект волны и искр при клике */
-.btn-ripple {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--neon-rgb), 0.55) 0%, transparent 70%);
-  transform: scale(0);
-  animation: btnRippleAnim 0.55s ease-out forwards;
-  pointer-events: none;
-  z-index: 0;
-}
-
-@keyframes btnRippleAnim {
-  to {
-    transform: scale(3.2);
-    opacity: 0;
-  }
-}
-
-.click-spark {
-  position: fixed;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 30;
-  will-change: transform, opacity;
+.link-btn.is-copied .link-btn-action {
+  color: var(--accent);
 }
 
 /* =========================================================
-   Неоновое уведомление снизу (Toast)
+   Toast Notification
    ========================================================= */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 28px;
-  transform: translate(-50%, 24px);
+  bottom: 24px;
+  transform: translate(-50%, 8px);
   opacity: 0;
   pointer-events: none;
   z-index: 20;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 18px;
-  border-radius: 999px;
-  background: rgba(15, 16, 24, 0.92);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(var(--ambilight-a-rgb), 0.65);
-  color: #FFFFFF;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: inset 0 1px 0 var(--top-highlight);
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
+  line-height: 20px;
   white-space: nowrap;
-  box-shadow:
-    0 0 26px rgba(var(--ambilight-a-rgb), 0.42),
-    0 14px 32px rgba(0, 0, 0, 0.65);
   transition:
-    opacity 0.26s ease,
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
 }
 
 .toast.visible {
@@ -785,69 +363,47 @@ body {
   transform: translate(-50%, 0);
 }
 
-.toast-check {
-  color: var(--ambilight-a);
-  font-weight: 700;
-  text-shadow: 0 0 10px rgba(var(--ambilight-a-rgb), 0.9);
+.toast-icon {
+  color: var(--accent);
 }
 
 /* =========================================================
-   Адаптивность под мобильные устройства
+   Responsive
    ========================================================= */
 @media (max-width: 480px) {
   .hud-bar {
-    padding: 12px 14px;
+    padding: 12px 16px;
   }
 
   .profile-card {
-    padding: 28px 20px 24px;
-    border-radius: 22px;
+    padding: 20px;
   }
 
   .avatar-wrap {
-    width: 96px;
-    height: 96px;
-    border-radius: 18px;
-  }
-
-  .avatar-img {
-    border-radius: 16px;
+    width: 80px;
+    height: 80px;
   }
 
   .nickname {
-    font-size: 26px;
-  }
-
-  .links-grid {
-    gap: 12px;
-  }
-
-  .neon-btn {
-    height: 46px;
-    padding: 0 12px 0 14px;
+    font-size: 24px;
   }
 }
 
-@media (max-width: 390px) {
-  .links-grid {
+@media (max-width: 400px) {
+  .links-section-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .neon-orb,
-  .avatar-wrap,
-  .card-border-glow,
-  .profile-card,
-  .identity-block,
-  .nickname,
-  .neon-btn {
+  .profile-card {
     animation: none;
   }
 
-  .profile-card,
-  .neon-btn,
-  .neon-btn::after,
+  .hud-btn,
+  .link-btn,
+  .link-btn-icon,
+  .link-btn-action,
   .toast {
     transition: none;
   }
